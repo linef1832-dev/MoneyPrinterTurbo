@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import io
+import json
 import re
+from pathlib import Path
 
 import streamlit as st
 from PIL import Image
@@ -46,11 +48,42 @@ def _download_all(urls, referer):
     return files, failed
 
 
+def _parse_pasted(raw: str):
+    if not raw.startswith("{"):
+        return None
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(d, dict):
+        return None
+    imgs = [str(u) for u in (d.get("images") or []) if str(u).startswith("http")]
+    return shopee.ShopeeProduct(
+        url=str(d.get("url") or ""), title=str(d.get("title") or "").strip(),
+        description=str(d.get("description") or "").strip(),
+        price=str(d.get("price") or "").strip(), images=imgs[: shopee.MAX_IMAGES],
+    )
+
+
+def _bookmarklet() -> str:
+    path = Path(__file__).with_name("bookmarklet.js")
+    code = " ".join(line.strip() for line in path.read_text(encoding="utf-8").splitlines())
+    return "javascript:" + code
+
+
 def _fetch():
     url = st.session_state.get("shopee_url", "").strip()
-    manual = [u.strip() for u in re.split(r"[\s,]+", st.session_state.get("shopee_manual_urls", "")) if u.strip().startswith("http")]
+    raw = st.session_state.get("shopee_manual_urls", "").strip()
+    pasted = _parse_pasted(raw)
+    manual = [] if pasted else [
+        u.strip() for u in re.split(r"[\s,]+", raw) if u.strip().startswith("http")
+    ]
     st.session_state[STATE_MSG] = None
     product = None
+    if pasted:
+        # ข้อมูลจากบุ๊กมาร์ก (ดึงจากเบราว์เซอร์ของผู้ใช้เอง) ครบกว่า ใช้เลยไม่ต้องดึงซ้ำ
+        product = pasted
+        url = ""
     if url:
         try:
             product = shopee.fetch_product(url)
@@ -113,11 +146,18 @@ def render_shopee_panel():
             key="shopee_url",
             placeholder="https://shopee.co.th/...-i.123456.789012 หรือ https://s.shopee.co.th/xxxx",
         )
-        with st.popover("ดึงไม่ได้? วางลิงก์รูปเอง"):
+        with st.popover("ได้รูปน้อย / ดึงไม่ได้? ใช้ปุ่มบุ๊กมาร์ก"):
+            st.markdown(
+                "**ตั้งครั้งเดียว:** คัดลอกโค้ดด้านล่าง → คลิกขวาที่แถบบุ๊กมาร์กของ Chrome → "
+                "**เพิ่มหน้าเว็บ** → ชื่อ `ดึง Shopee` → ช่อง URL วางโค้ดนี้ → บันทึก\n\n"
+                "**ทุกครั้ง:** เปิดหน้าสินค้า Shopee → รอรูปโหลด → กดบุ๊กมาร์ก `ดึง Shopee` → "
+                "กลับมาวางในช่องด้านล่าง → กด **ดึงข้อมูลสินค้า**"
+            )
+            st.code(_bookmarklet(), language=None, wrap_lines=True)
             st.text_area(
-                "ลิงก์รูปสินค้า (บรรทัดละลิงก์)",
+                "วางข้อมูลสินค้า (จากบุ๊กมาร์ก) หรือลิงก์รูป บรรทัดละลิงก์",
                 key="shopee_manual_urls",
-                help="ในหน้าสินค้า คลิกขวาที่รูป → คัดลอกที่อยู่รูปภาพ แล้ววางที่นี่",
+                help="ข้อมูลจากบุ๊กมาร์กขึ้นต้นด้วย { ส่วนลิงก์รูปได้จากคลิกขวาที่รูป → คัดลอกที่อยู่รูปภาพ",
                 height=120,
             )
         cols = st.columns(3)
