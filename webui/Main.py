@@ -95,7 +95,7 @@ if _WEBUI_PASSWORD and not st.session_state.get("_webui_authed"):
     _pw = st.text_input("รหัสผ่าน", type="password")
     if _pw:
         import hmac
-        if hmac.compare_digest(_pw, _WEBUI_PASSWORD):
+        if hmac.compare_digest(_pw.strip().encode("utf-8"), _WEBUI_PASSWORD.encode("utf-8")):
             st.session_state["_webui_authed"] = True
             st.rerun()
         else:
