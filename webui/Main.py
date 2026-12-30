@@ -85,6 +85,23 @@ st.set_page_config(
     },
 )
 
+# ── รหัสผ่านเข้าหน้าเว็บ (ตั้ง WEBUI_PASSWORD ใน Railway) ─────────────
+_WEBUI_PASSWORD = os.environ.get("WEBUI_PASSWORD", "").strip()
+if not _WEBUI_PASSWORD and os.environ.get("RAILWAY_ENVIRONMENT"):
+    st.error("ยังไม่ได้ตั้ง WEBUI_PASSWORD ใน Railway → Variables (กันคนอื่นเข้ามาใช้)")
+    st.stop()
+if _WEBUI_PASSWORD and not st.session_state.get("_webui_authed"):
+    st.title("🔒 MoneyPrinterTurbo")
+    _pw = st.text_input("รหัสผ่าน", type="password")
+    if _pw:
+        import hmac
+        if hmac.compare_digest(_pw, _WEBUI_PASSWORD):
+            st.session_state["_webui_authed"] = True
+            st.rerun()
+        else:
+            st.error("รหัสผ่านไม่ถูกต้อง")
+    st.stop()
+
 
 # Streamlit 1.59 会在页面右上角默认展示 Deploy、skills nudge 等平台入口。
 # MoneyPrinterTurbo 是面向终端用户的本地工具，这些入口会造成顶部大块空白，

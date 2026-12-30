@@ -1,0 +1,8 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": { "builder": "DOCKERFILE", "dockerfilePath": "Dockerfile" },
+  "deploy": {
+    "startCommand": "sh -c 'streamlit run ./webui/Main.py --server.address=0.0.0.0 --server.port=${PORT:-8501} --server.enableCORS=True --browser.gatherUsageStats=False --client.toolbarMode=minimal --logger.hideWelcomeMessage=True --server.showEmailPrompt=False'",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}
