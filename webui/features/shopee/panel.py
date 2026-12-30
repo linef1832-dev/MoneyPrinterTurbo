@@ -112,6 +112,11 @@ def _fetch():
         st.session_state[STATE_MSG] = ("warning", note + " แต่ไม่ได้ชื่อสินค้า ให้พิมพ์หัวข้อคลิปเอง")
     else:
         st.session_state[STATE_MSG] = ("success", note)
+    if files or product.title:
+        # ดึงเสร็จแล้วกรอกฟอร์มให้เลย ไม่ต้องกดอีกปุ่ม
+        level, text = st.session_state[STATE_MSG]
+        _apply()
+        st.session_state[STATE_MSG] = (level, text + " · ใส่ในฟอร์มแล้ว เลื่อนลงไปกด สร้างวิดีโอ ได้เลย")
 
 
 def _apply():
@@ -140,7 +145,7 @@ def _clear():
 
 
 def render_shopee_panel():
-    with st.expander("🛒 สร้างคลิปจากลิงก์ Shopee", expanded=not st.session_state.get(STATE_FILES)):
+    with st.expander("🛒 สร้างคลิปจากลิงก์ Shopee", expanded=True):
         st.text_input(
             "ลิงก์สินค้า Shopee",
             key="shopee_url",
@@ -161,9 +166,9 @@ def render_shopee_panel():
                 height=120,
             )
         cols = st.columns(3)
-        cols[0].button("ดึงข้อมูลสินค้า", on_click=_fetch, type="primary", use_container_width=True)
+        cols[0].button("ดึงข้อมูล + ใส่ฟอร์ม", on_click=_fetch, type="primary", use_container_width=True)
         has_data = bool(st.session_state.get(STATE_PRODUCT))
-        cols[1].button("ใช้ทำคลิป", on_click=_apply, disabled=not has_data, use_container_width=True)
+        cols[1].button("ใส่ฟอร์มอีกครั้ง", on_click=_apply, disabled=not has_data, use_container_width=True)
         cols[2].button("ล้าง", on_click=_clear, disabled=not has_data, use_container_width=True)
 
         msg = st.session_state.get(STATE_MSG)
