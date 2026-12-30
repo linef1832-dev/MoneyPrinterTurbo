@@ -1,5 +1,6 @@
 """Initial defaults for the creation page's Streamlit session."""
 
+import os
 import streamlit as st
 
 from app.config import config
@@ -25,7 +26,8 @@ def initialize_creation_session(locales, *, recover_cross_posts):
         if recovered is not None:
             st.session_state["cross_post_recovery_checked"] = True
 
-    saved_ui_language = config.ui.get("language", "")
+    # ยังไม่เคยเลือกภาษา → ใช้ MPT_UI_LANGUAGE (ค่าเริ่มต้น th) ก่อนดูภาษาเบราว์เซอร์
+    saved_ui_language = config.ui.get("language", "") or os.environ.get("MPT_UI_LANGUAGE", "th")
     browser_locale = st.context.locale
     initial_ui_language = utils.resolve_ui_language(
         saved_language=saved_ui_language,
