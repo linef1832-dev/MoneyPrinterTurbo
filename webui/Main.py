@@ -49,6 +49,7 @@ from webui.features.material.video_providers import render_estimated_material_ch
 from webui.features.script.loomloom_panel import render_loomloom_script_generation
 from webui.features.audio import VOICE_MODE_TTS
 from webui.features.audio.panel import render_audio_settings
+from webui.features.shopee.panel import render_shopee_panel
 from webui.features.tasks.panel import render_task_manager_entry
 from webui.features.tasks.restore_state import apply_pending_settings_preset, apply_pending_task_restore
 from webui.features.tasks.restore_panel import (
@@ -567,6 +568,7 @@ def _render_script_settings(panel, params):
         with st.container(border=True):
             st.write(tr("Video Script Settings"))
             _render_main_llm_selector()
+            render_shopee_panel()
             params.video_subject = st.text_area(
                 tr("Video Subject"),
                 help=tr("Video Subject Help"),

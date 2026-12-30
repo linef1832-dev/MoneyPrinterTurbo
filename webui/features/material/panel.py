@@ -208,6 +208,12 @@ def render_video_settings(
                 st.caption(tr("ClipCloud AI Images Help"))
             if params.video_source == "local":
                 uploaded_files = render_local_material_upload(tr=tr)
+                # รูปที่ดึงจากลิงก์ Shopee ใช้ร่วมกับไฟล์ที่อัปโหลดเอง
+                from webui.features.shopee.panel import shopee_material_files
+                shopee_files = shopee_material_files()
+                if shopee_files:
+                    st.caption(f"🛒 ใช้รูปจาก Shopee {len(shopee_files)} รูป")
+                    uploaded_files = list(uploaded_files or []) + shopee_files
 
             # 文案顺序匹配会从关键词生成到最终合成全程保持叙事顺序，因此开启时
             # 顺序拼接是唯一符合实际执行逻辑的选项。同步控件值可避免界面仍显示
