@@ -1042,6 +1042,7 @@
     "Storage Folder Invalid": "ใส่ที่อยู่เต็มของโฟลเดอร์ที่เขียนได้",
     "Storage Folder Open Failed": "เปิดโฟลเดอร์ไม่ได้",
     "Storage Folder Restart": "รีสตาร์ทแอปเดสก์ท็อปเพื่อใช้โฟลเดอร์ใหม่ ไฟล์เดิมยังอยู่ที่โฟลเดอร์เก่า",
-    "llm_provider_tips.openai": "##### ตั้งค่า OpenAI API\n- **API Key**: สร้างได้ที่ [OpenAI Platform]({api_key_url})\n- **Base Url**: ค่าเริ่มต้นคือ `{default_base_url}` ถ้าใช้บริการที่รองรับแบบเดียวกันให้ใส่ endpoint อื่น\n- **Model Name**: ค่าเริ่มต้นคือ `{default_model}` หรือใส่ model ID อื่นที่บัญชีของคุณใช้ได้\n> บางพื้นที่อาจต้องใช้ proxy เพื่อเข้าถึงบริการทางการ"
+    "llm_provider_tips.openai": "##### ตั้งค่า OpenAI API\n- **API Key**: สร้างได้ที่ [OpenAI Platform]({api_key_url})\n- **Base Url**: ค่าเริ่มต้นคือ `{default_base_url}` ถ้าใช้บริการที่รองรับแบบเดียวกันให้ใส่ endpoint อื่น\n- **Model Name**: ค่าเริ่มต้นคือ `{default_model}` หรือใส่ model ID อื่นที่บัญชีของคุณใช้ได้\n> บางพื้นที่อาจต้องใช้ proxy เพื่อเข้าถึงบริการทางการ",
+    "Product Showcase Motion": "รีวิวสินค้า (พื้นหลังเบลอ + ซูม/แพน)"
   }
 }

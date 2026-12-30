@@ -352,6 +352,7 @@ def render_video_settings(
                 image_motion_labels = {
                     ImageMotion.static.value: tr("Static Image"),
                     ImageMotion.zoom.value: tr("Slow Zoom"),
+                    ImageMotion.product.value: tr("Product Showcase Motion"),
                 }
                 params.image_motion = ImageMotion(
                     stable_selectbox(

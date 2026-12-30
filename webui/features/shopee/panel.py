@@ -136,6 +136,11 @@ def _apply():
     if st.session_state.get(STATE_FILES):
         st.session_state[localized_widget_key("video_source_select")] = "local"
         _set_runtime_config("app", "video_source", "local")
+        # สไตล์คลิปขายของ: รูปเต็มตัวบนพื้นหลังเบลอ ขยับนุ่มๆ + เฟดระหว่างรูป
+        st.session_state[localized_widget_key("image_motion_select")] = "product"
+        _set_runtime_config("ui", "image_motion", "product")
+        st.session_state[localized_widget_key("video_transition_mode_select")] = "FadeIn"
+        _set_runtime_config("ui", "video_transition_mode", "FadeIn")
     st.session_state[STATE_MSG] = ("success", "ใส่ข้อมูลสินค้าในฟอร์มแล้ว เลื่อนลงไปกด สร้างวิดีโอ ได้เลย")
 
 

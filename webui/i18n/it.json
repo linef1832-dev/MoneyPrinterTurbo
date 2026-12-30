@@ -541,6 +541,7 @@
     "Confirm Studio Router Charge": "I authorize paid video generation with this Studio Router configuration.",
     "Confirm Studio Router Charge Required": "Confirm the Studio Router video generation charges before starting.",
     "Studio Router video generation requires an API key": "Enter a Studio Router API key in the video material settings.",
-    "Unsupported Studio Router text-to-video model": "Select a supported Studio Router text-to-video model."
+    "Unsupported Studio Router text-to-video model": "Select a supported Studio Router text-to-video model.",
+    "Product Showcase Motion": "Vetrina prodotto (sfondo sfocato + zoom/panoramica)"
   }
 }

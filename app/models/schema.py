@@ -63,6 +63,8 @@ class VideoFitMode(str, Enum):
 class ImageMotion(str, Enum):
     static = "static"
     zoom = "zoom"
+    # สไตล์รีวิวสินค้า: พื้นหลังเบลอ + รูปสินค้าเต็มตัว ซูมเข้า/ออก/แพนสลับกัน
+    product = "product"
 
 
 SubtitleDisplayMode = Literal["sentence", "word_by_word"]

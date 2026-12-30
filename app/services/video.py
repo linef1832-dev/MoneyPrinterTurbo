@@ -30,7 +30,7 @@ from moviepy import (
     afx,
 )
 from moviepy.video.tools.subtitles import SubtitlesClip
-from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 from app.config import config
 from app.models import const
@@ -2400,7 +2400,7 @@ def is_image_render_intermediate(filename: str) -> bool:
         # Before smooth zoom, clips had no motion tag or output size.
         return True
     return re.fullmatch(
-        rf"(?:{ImageMotion.static.value}|{ImageMotion.zoom.value}{re.escape(_ZOOM_CACHE_TAG)})"
+        rf"(?:{ImageMotion.static.value}|{ImageMotion.product.value}|{ImageMotion.zoom.value}{re.escape(_ZOOM_CACHE_TAG)})"
         r"(?:-[1-9][0-9]*x[1-9][0-9]*)?",
         motion_and_size,
     ) is not None
@@ -2504,6 +2504,55 @@ def _image_clip_at_size(clip, size: tuple[int, int], zoom_amount: float):
     return sized.with_position("center")
 
 
+def _ease(progress: float) -> float:
+    return progress * progress * (3 - 2 * progress)
+
+
+def _product_showcase_clip(clip, canvas: tuple[int, int], duration: float, variant: int):
+    """
+    สไตล์คลิปรีวิวสินค้า: รูปเดียวกันขยายเต็มจอแล้วเบลอ+มืดลงเป็นพื้นหลัง
+    รูปสินค้าวางเต็มความกว้างตรงกลาง (ไม่ถูกตัด) แล้วขยับแบบนุ่มนวล
+    variant สลับท่า: 0 ซูมเข้า, 1 ซูมออก, 2 แพนซ้าย→ขวา, 3 แพนขวา→ซ้าย
+    """
+    image = _image_on_black(clip).convert("RGB")
+    cw, ch = canvas
+    iw, ih = image.size
+
+    # พื้นหลัง: cover แล้วเบลอที่ความละเอียด 1/4 (เร็ว) ค่อยขยายกลับ
+    cover = max(cw / iw, ch / ih)
+    small = (max(1, round(iw * cover / 4)), max(1, round(ih * cover / 4)))
+    bg = image.resize(small, Image.BILINEAR).filter(ImageFilter.GaussianBlur(10))
+    bg = bg.resize((round(small[0] * 4), round(small[1] * 4)), Image.BILINEAR)
+    left, top = (bg.width - cw) // 2, (bg.height - ch) // 2
+    bg = bg.crop((left, top, left + cw, top + ch))
+    bg = ImageEnhance.Brightness(bg).enhance(0.55)
+
+    # รูปสินค้า: กว้าง 92% ของจอ สูงไม่เกิน 78%
+    fit = min(cw * 0.92 / iw, ch * 0.78 / ih)
+    base_w, base_h = iw * fit, ih * fit
+    zoom_from, zoom_to, pan = {
+        0: (1.0, 1.10, 0.0),
+        1: (1.10, 1.0, 0.0),
+        2: (1.06, 1.06, 1.0),
+        3: (1.06, 1.06, -1.0),
+    }[variant % 4]
+    pan_px = cw * 0.04
+    duration = duration or 1.0
+
+    def draw(t):
+        p = _ease(min(max(t, 0.0), duration) / duration)
+        scale = zoom_from + (zoom_to - zoom_from) * p
+        w, h = max(2, round(base_w * scale)), max(2, round(base_h * scale))
+        fg = image.resize((w, h), Image.BICUBIC)
+        frame = bg.copy()
+        x = (cw - w) / 2 + pan * pan_px * (p - 0.5) * 2
+        y = (ch - h) / 2
+        frame.paste(fg, (round(x), round(y)))
+        return np.asarray(frame)
+
+    return VideoClip(draw, duration=duration)
+
+
 def render_image_zoom_video(
     image_path: str,
     clip_duration: int = 5,
@@ -2522,16 +2571,23 @@ def render_image_zoom_video(
     图片原始尺寸渲染。
     """
     motion = ImageMotion(image_motion)
+    if motion == ImageMotion.product and video_aspect is None:
+        motion = ImageMotion.zoom  # ต้องรู้ขนาดจอถึงทำพื้นหลังเบลอได้
     zoom_amount = clip_duration * 0.03 if motion == ImageMotion.zoom else 0.0
     clip, _ = _open_image_clip_with_fallback(image_path)
     clip = clip.with_duration(clip_duration).with_position("center")
     size = None
-    if video_aspect is not None:
+    if motion == ImageMotion.product:
+        size = tuple(VideoAspect(video_aspect).to_resolution())
+    elif video_aspect is not None:
         size = _image_size_in_video(clip.size, video_aspect, video_fit_mode)
     temp_path = ""
     try:
         # 放大模式以亚像素精度逐帧放大，静止模式保留原始构图及透明背景处理。
-        if size:
+        if motion == ImageMotion.product:
+            variant = int(hashlib.sha256(os.fsencode(os.path.abspath(image_path))).hexdigest(), 16) % 4
+            image_clip = _product_showcase_clip(clip, size, clip_duration, variant)
+        elif size:
             image_clip = _image_clip_at_size(clip, size, zoom_amount)
         elif motion == ImageMotion.zoom:
             image_clip = _smooth_zoom_clip(clip, zoom_amount)
