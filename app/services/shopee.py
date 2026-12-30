@@ -221,6 +221,10 @@ def fetch_product(url: str) -> ShopeeProduct:
     shop_id, item_id = parse_ids(full)
     product = ShopeeProduct(url=full, shop_id=shop_id, item_id=item_id)
     host = _host(full)
+    # ลิงก์ที่แชร์จากแอปมักมี image_ids= (รูปที่กำลังดู) ติดมาด้วย ใช้เป็นรูปแรกได้เลย
+    from urllib.parse import parse_qs
+    for ids in parse_qs(urlparse(full).query).get("image_ids", []):
+        _add_images(product, ids.split(","), _img_host(host))
     _try_api(product, host)
     if not product.title or len(product.images) < 2:
         _try_html(product, host)

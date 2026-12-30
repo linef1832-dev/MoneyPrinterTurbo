@@ -73,3 +73,12 @@ def test_prompt_is_capped_and_grounded():
     p = shopee.ShopeeProduct(url="", title="T", description="ก" * 5000, price="99")
     out = shopee.build_script_prompt(p, max_len=2000)
     assert len(out) <= 2000 and "ราคา: 99 บาท" in out and "ห้ามแต่ง" in out
+
+
+def test_image_ids_from_shared_link_used_when_blocked():
+    url = ("https://shopee.co.th/G3066-%E0%B8%81%E0%B8%B2%E0%B8%87-i.655608979.55069887849"
+           "?extraParams=%7B%7D&image_ids=th-11134207-81ztp-murdjip9pwxv28")
+    with mock.patch.object(shopee.requests, "get", return_value=_Resp(js={"error": 90309999})):
+        p = shopee.fetch_product(url)
+    assert (p.shop_id, p.item_id) == ("655608979", "55069887849")
+    assert p.images == ["https://down-th.img.susercontent.com/file/th-11134207-81ztp-murdjip9pwxv28"]
