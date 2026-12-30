@@ -704,6 +704,25 @@ project_description = _cfg.get(
 project_version = _cfg.get("project_version", __version__)
 reload_debug = False
 
+# key จากตัวแปรแวดล้อม (เช่น Railway Variables) — ใช้เมื่อใน config.toml ยังว่าง
+# กันกรณีไฟล์ตั้งค่าหายหลัง deploy ใหม่ ค่าที่ตั้งในหน้าเว็บยังมีสิทธิ์ก่อนเสมอ
+for _env_name, _cfg_key, _is_list in (
+    ("OPENAI_API_KEY", "openai_api_key", False),
+    ("OPENAI_MODEL_NAME", "openai_model_name", False),
+    ("ANTHROPIC_API_KEY", "anthropic_api_key", False),
+    ("PIXABAY_API_KEY", "pixabay_api_keys", True),
+    ("PEXELS_API_KEY", "pexels_api_keys", True),
+    ("MPT_LLM_PROVIDER", "llm_provider", False),
+):
+    _env_value = os.getenv(_env_name, "").strip()
+    _current = app.get(_cfg_key)
+    if _cfg_key == "llm_provider" and _current == "moonshot":
+        _current = ""  # ค่าเริ่มต้นจากเทมเพลต ยังไม่เคยเลือกเอง
+    if _env_value and not _current:
+        app[_cfg_key] = (
+            [v.strip() for v in _env_value.split(",") if v.strip()] if _is_list else _env_value
+        )
+
 app["redis_host"] = os.getenv(
     "MPT_APP_REDIS_HOST",
     os.getenv("REDIS_HOST", app.get("redis_host", "localhost")),
